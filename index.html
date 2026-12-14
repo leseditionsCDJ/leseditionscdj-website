@@ -26,7 +26,10 @@ section{padding:48px 7%;text-align:center}#collections{padding-top:28px}h2{font-
 <section id="niveaux"><h2>À chaque niveau, sa découverte</h2><p>Choisissez un niveau scolaire pour préparer votre demande de recommandation.</p><div class="levels" id="levels"></div>
 <h3 id="choice" aria-live="polite"></h3><p id="description"></p><a href="#contact" class="btn" id="ask">Demander conseil →</a></section>
 <section id="contact"><div><div class="kicker"><b>✦</b> Les Éditions Cap Découvertes Jeunesse</div><h2 style="margin-top:18px">Communiquer avec nous</h2><p>Vous cherchez un livre pour une première lecture autonome ou une activité pour réviser une notion précise ? Parlez-nous de vos besoins.</p><p>Pour protéger la vie privée des jeunes, évitez de préciser le nom de l’enfant.</p></div>
-<form id="contactForm" method="post" action="/contact">
+<form id="contactForm" method="post" action="https://api.web3forms.com/submit">
+<input type="hidden" name="access_key" value="8c0620dc-ab7a-4924-80f8-6408190e196f">
+<input type="hidden" name="from_name" value="Site des Éditions Cap Découvertes Jeunesse">
+<input type="hidden" name="subject" value="Nouveau message reçu sur leseditionscdj.ca">
 <input type="checkbox" name="botcheck" hidden>
 <label>Votre nom<input name="name" required autocomplete="name" maxlength="100"></label><label>Votre courriel<input name="email" required type="email" autocomplete="email"></label>
 <label class="full">Sujet<select name="sujet" id="topic"><option>Information générale</option><option>Conseil personnalisé</option><option>Commande ou paiement</option><option>Aide au téléchargement</option><option>Partenariat</option><option>Autre</option></select></label>
@@ -68,7 +71,8 @@ $('contactForm').onsubmit=async e=>{
  e.preventDefault();const form=e.target,send=form.querySelector('button'),status=$('status');
  send.disabled=true;status.textContent='Envoi en cours…';
  try{
- const response=await fetch(form.action,{method:'POST',headers:{Accept:'application/json'},body:new FormData(form),signal:AbortSignal.timeout(18000)});
+ const data=Object.fromEntries(new FormData(form));
+ const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(18000)});
  if(!response.ok||!(await response.json()).success)throw Error();
  status.textContent='Merci ! Votre message a été envoyé.';form.reset()
  }catch{status.textContent='Envoi non confirmé. Réessayez ou écrivez à leseditionscdj@hotmail.com.'}
