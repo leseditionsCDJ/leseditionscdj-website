@@ -20,10 +20,6 @@ dialog::backdrop{background:#032448ad}body:has(dialog[open]){overflow:hidden}
 .close{position:sticky;top:10px;float:right;background:white;border-radius:50%;font-size:26px;width:44px;height:44px;margin:8px}
 #contact{display:block;padding:36px 6%}#contact h2{font-size:32px}
 #levels{max-width:940px}
-#petits{background:#fff7e5;padding:24px;border-radius:24px;max-width:700px;margin:20px auto}
-#flash{display:block;background:white;border-radius:20px;border:2px solid #efc972;margin:16px auto;font:bold 29px Georgia;width:min(270px,100%);height:186px}
-#flash span{font:86px Arial}#flash small{display:block;font:14px Arial;margin-top:12px}
-#petits .row{justify-content:center}#petits p{margin:10px auto}
 @media(max-width:1170px){#toggle{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;padding:20px;background:white}nav.open{display:flex;flex-direction:column;gap:18px}}
 @media(max-width:800px){header{padding:17px 4% 14px}.brand img{width:72px;height:72px}#contact h2{font-size:25px}}
 @media(max-width:365px){.brand{font-size:14px}header{gap:2px}#toggle{font-size:14px}}
@@ -37,11 +33,7 @@ dialog::backdrop{background:#032448ad}body:has(dialog[open]){overflow:hidden}
 <p>Livres et activités éducatives<br>de la petite enfance à la 5ᵉ secondaire.</p>
 <div class="row"><a class="btn gold" href="#collections">Nos collections →</a><a class="btn" href="#niveaux">Choisir un niveau</a></div></div>
 <section id="collections"><h2><b>✦</b> Nos collections <b>✦</b></h2><div class="grid" id="cards"></div></section>
-<section id="niveaux"><h2>À chaque niveau, sa découverte</h2><p>Choisissez un niveau ou essayez nos cartes pour les tout-petits.</p><button class="btn gold" id="try">Cartes imagées gratuites →</button><div class="levels" id="levels"></div>
-<div id="petits" hidden>
-<h3>Mes premiers mots de la mer</h3><p>Avec un adulte, nomme ce que tu vois. Touche la carte pour découvrir le mot.</p>
-<button id="flash"></button><div class="row"><button class="btn" id="prev">← Avant</button><strong id="count"></strong><button class="btn" id="next">Après →</button></div>
-<p><strong>À vous de jouer !</strong> Imitez ensemble le déplacement de chaque animal. Puis cachez la carte et demandez « Qu’est-ce qui a disparu ? »</p></div>
+<section id="niveaux"><h2>À chaque niveau, sa découverte</h2><p>Choisissez un niveau.</p><div class="levels" id="levels"></div>
 <h3 id="choice" aria-live="polite"></h3><p id="description"></p><a href="#contact" class="btn" id="ask">Demander conseil →</a></section>
 <dialog id="popup" aria-labelledby="contactTitle"><button class="close" aria-label="Fermer">×</button><section id="contact"><div><div class="kicker"><b>✦</b> Les Éditions Cap Découvertes Jeunesse</div><h2 id="contactTitle" style="margin-top:18px">Communiquer avec nous</h2><p>Vous cherchez un livre pour une première lecture autonome ou une activité pour réviser une notion précise ? Parlez-nous de vos besoins.</p><p>Pour protéger la vie privée des jeunes, évitez de préciser le nom de l’enfant.</p></div>
 <form id="contactForm" method="post" action="https://api.web3forms.com/submit">
@@ -63,19 +55,7 @@ const categories=['Livres jeunesse','Activités PDF','Livres à colorier','Gén�
 const hints=['Quel genre d’histoire aimez-vous ?','Quelle notion souhaitez-vous travailler sur papier ?','Quels thèmes aimeriez-vous colorier ?','Quel type d’exercice aimeriez-vous créer sur mesure ?'];
 const grades=['Avant la maternelle','Maternelle 4 ans','Maternelle 5 ans','1ʳᵉ année',...Array.from({length:5},(_,i)=>(i+2)+'ᵉ année'),...Array.from({length:5},(_,i)=>'Secondaire '+(i+1))];
 let cat=-1,grade=-1,previous='';
-const words=[['🐟','Le poisson'],['🐬','Le dauphin'],['🦀','Le crabe'],['🐢','La tortue'],['🐙','La pieuvre'],['🐋','La baleine']];
-let pos=0, flipped=false;
-function showCard(){
- const [picture,name]=words[pos];
- $('flash').innerHTML=(flipped?name:'<span>'+picture+'</span>')+'<small>'+(flipped?'Revoir l’image':'Voir le mot')+'</small>';
- $('count').textContent=(pos+1)+' / '+words.length;
-}
-$('flash').onclick=()=>{flipped=!flipped;showCard()};
-for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{pos=(pos+step+words.length)%words.length;flipped=false;showCard()};
-showCard();
-$('try').onclick=()=>{grade=0;cat=-1;update();$('petits').scrollIntoView({block:'center'});$('flash').focus({preventScroll:true})};
 function update(){
- $('petits').hidden=grade!==0;
  $('choice').textContent=[categories[cat],grades[grade]].filter(Boolean).join(' · ');
  $('description').textContent=hints[cat]||'Notre boutique est en préparation. Vous pouvez déjà nous demander conseil.';
  for(const [id,n] of [['cards',cat],['levels',grade]])Array.from($(id).children).forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
@@ -90,7 +70,7 @@ categories.forEach((name,i)=>{
 $('gen').onclick=()=>{cat=3;update()};
 grades.forEach((name,i)=>{
  const button=document.createElement('button');button.textContent=name;
- button.onclick=()=>{grade=grade===i?-1:i;update();if(grade===0)$('petits').scrollIntoView({block:"center"})};$('levels').append(button)
+ button.onclick=()=>{grade=grade===i?-1:i;update()};$('levels').append(button);
 });update();
 $('ask').onclick=()=>{
  const msg=$('contactForm').elements.message;
